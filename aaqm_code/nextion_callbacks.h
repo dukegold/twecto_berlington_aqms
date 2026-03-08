@@ -103,7 +103,6 @@ void b_menu_ctrl_release(void *ptr){
  ***************** Config Page callbacks ***************
  *******************************************************/
 void b_config_save_release(void *ptr){
-  configNavPending = false; // Config page reached successfully
   for(int x=0;x<SENSORS_PER_PAGE;x++){
     int sen_num = config_page_num*SENSORS_PER_PAGE + x;
     sen_num = sen_num < NUM_SENSORS ? sen_num : sen_num - NUM_SENSORS;

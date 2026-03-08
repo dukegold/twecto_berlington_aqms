@@ -369,23 +369,6 @@ void loop(){
   //** Modbus Slave transactions **
   //*******************************
   mb_slave.poll();
-  //*******************************
-  //** Config page retry logic ****
-  //*******************************
-  if(configNavPending){
-    if((millis() - configNavStartMs) < CONFIG_NAV_TIMEOUT_MS){
-      if((millis() - configNavLastRetry) >= CONFIG_NAV_RETRY_MS){
-        configNavLastRetry = millis();
-        while(Serial2.available()) Serial2.read();
-        sprintf(strbuf,"page %d",CONFIG_PAGE);
-        sendCommand(strbuf);
-        delay(100);
-        while(Serial2.available()) Serial2.read();
-      }
-    } else {
-      configNavPending = false;
-    }
-  }
   //**** Update date/time Modbus registers from RTC ****
   if(rtcFound){
     DateTime now = rtc.now();
