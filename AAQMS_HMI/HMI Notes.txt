@@ -1,0 +1,22 @@
+Intro Page shall appear for 5 Seconds
+
+Based on the threshold value red or green bar will appear, super impose on each other
+Display Time & RS 485 connection
+
+Control:
+Auto:  As usual based on Interval
+Manual: Motor Continous ON
+Off: Motor Off (Try showing 0 Value for this selection if easily available)
+
+Interval:
+
+For 2 Mintus Selection: Motor will be switched ON every 2 minutes for 1:45 minutes & then switched off
+For 5 Mintus Selection: Motor will be switched ON every 5 minutes for 1:45 minutes & then switched off
+For 15 Mintus Selection: Motor will be switched ON every 15 minutes for 1:45 minutes & then switched off
+For 30 Mintus Selection: Motor will be switched ON every 30 minutes for 1:45 minutes & then switched off
+For 60 Mintus Selection: Motor will be switched ON every 60 minutes for 1:45 minutes & then switched off
+
+UR: Upper Cutoff
+LR: Lower Cutoff
+MR: Multiplication Factor
+TH" Threshold Value
