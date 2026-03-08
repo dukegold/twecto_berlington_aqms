@@ -95,7 +95,7 @@ NexText t_home_sen_unit[SENSORS_PER_PAGE] =
    NexText(HOME_PAGE              ,22 ,"t12")};
 NexText t_minfo_mid                   = NexText(MINFO_PAGE             ,9  ,"t6");
 NexText t_minfo_fwver                 = NexText(MINFO_PAGE             ,10 ,"t7");
-NexText t_pass_pass                   = NexText(PASS_PAGE              ,5  ,"t1");
+NexText t_pass_pass                   = NexText(PASS_PAGE              ,5  ,"tpass0");
 
 /*************************************
  *************Number objects***********

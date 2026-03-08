@@ -23,13 +23,6 @@
 char strbuf[20];
 uint32_t tmpu32;
 
-// Flag: when true, main loop keeps retrying page navigation to CONFIG_PAGE
-bool configNavPending = false;
-unsigned long configNavStartMs = 0;
-unsigned long configNavLastRetry = 0;
-#define CONFIG_NAV_TIMEOUT_MS 3000  // give up after 3 seconds
-#define CONFIG_NAV_RETRY_MS   500   // retry interval
-
 /*******************************************************
  ******************** Home Page callbacks **************
  *******************************************************/
@@ -83,36 +76,13 @@ void loadConfigPageFields(){
   }
 }
 
-void navigateToConfigPage(){
-  while(Serial2.available()) Serial2.read();
-  sprintf(strbuf,"page %d",CONFIG_PAGE);
-  sendCommand(strbuf);
-  delay(200);
-  while(Serial2.available()) Serial2.read();
-  // Send again to ensure it sticks (Nextion may have been mid-transition)
-  sendCommand(strbuf);
-  delay(150);
-  while(Serial2.available()) Serial2.read();
-  loadConfigPageFields();
-}
-
 void b_menu_config_release(void *ptr){
   config_page_num = 0;
-  // Wait for Nextion's own script to finish (it navigates to PASS_PAGE)
-  delay(250);
-  while(Serial2.available()) Serial2.read();
-  // Pre-fill the correct password so Nextion's internal check will pass
-  // (str_rep is 75 chars, safe for this command)
-  sprintf(str_rep,"Config_pass.tpass0.txt=\"%s\"",auth_pass);
-  sendCommand(str_rep);
-  delay(50);
-  while(Serial2.available()) Serial2.read();
-  // Navigate directly to CONFIG_PAGE
-  navigateToConfigPage();
-  // Set pending flag in case navigation failed (main loop will retry)
-  configNavPending = true;
-  configNavStartMs = millis();
-  configNavLastRetry = millis();
+  current_page = PASS_PAGE;
+  sprintf(strbuf,"page %d",PASS_PAGE);
+  sendCommand(strbuf);
+  recvRetCommandFinished();
+  t_pass_pass.setText("");
 }
 
 void b_menu_ctrl_release(void *ptr){
@@ -166,19 +136,7 @@ void b_config_save_release(void *ptr){
 void b_config_next_release(void *ptr){
   config_page_num++;
   if(config_page_num >= NUM_PAGES) config_page_num = 0;
-  for(int x=0;x<SENSORS_PER_PAGE;x++){
-    int sen_num = config_page_num*SENSORS_PER_PAGE + x;
-    sen_num = sen_num < NUM_SENSORS ? sen_num : sen_num - NUM_SENSORS;
-    sprintf(strbuf,"%.2f",sensor_upper_lim[sen_num]);
-    t_config_sen_ulim[x].setText(strbuf);
-    sprintf(strbuf,"%.2f",sensor_lower_lim[sen_num]);
-    t_config_sen_llim[x].setText(strbuf);
-    sprintf(strbuf,"%.2f",sensor_zero_off[sen_num]);
-    t_config_sen_offset[x].setText(strbuf);
-    sprintf(strbuf,"%.2f",sensor_thresh[sen_num]);
-    t_config_sen_thresh[x].setText(strbuf);
-    t_config_sen_name[x].setText(sensor_names[sen_num]);
-}
+  loadConfigPageFields();
 }
 /*******************************************************
  ***************** Cycle Page callbacks ****************
@@ -226,6 +184,7 @@ void b_pass_enter_release(void *ptr){
   while(strbuf[len] != '\0')
     len++;
   if(len != 4){
+    current_page = WPASS_PAGE;
     sprintf(strbuf,"page %d",WPASS_PAGE);
     sendCommand(strbuf);
     recvRetCommandFinished();
@@ -236,12 +195,17 @@ void b_pass_enter_release(void *ptr){
       if(strbuf[k] != auth_pass[k])
         wrong_pass = true;
     if(wrong_pass){
+      current_page = WPASS_PAGE;
       sprintf(strbuf,"page %d",WPASS_PAGE);
       sendCommand(strbuf);
       recvRetCommandFinished();
     }
     else{
-  navigateToConfigPage();
+      current_page = CONFIG_PAGE;
+      sprintf(strbuf,"page %d",CONFIG_PAGE);
+      sendCommand(strbuf);
+      recvRetCommandFinished();
+      loadConfigPageFields();
     }
   }
 }
