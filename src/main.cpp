@@ -125,30 +125,18 @@ void setup() {
   /*********************** Initialize Serial ports *********************/
 
 
- Wire.begin();
- eeprom.begin();
-
+  Wire.begin();
+  eeprom.begin();
   Serial.begin(115200);     //Debug
-
-  // ---- Nextion HMI Init ----
-  // Nextion stores baud rate in its own flash. Boot it at default 9600,
-  // send baud-change command, then re-init ESP32 Serial2 at the new rate.
-  // NOTE: Nextion REBOOTS when it receives the baud command — its intro page
-  // 5-second timer restarts. We must wait long enough for it to fully reboot
-  // AND for the intro timer to expire before sending the page command.
   Serial2.begin(9600, SERIAL_8N1, PIN_HMI_RX, PIN_HMI_TX);
-  delay(2000);                          // Wait for Nextion to fully boot at 9600
+  //Initialize the Nextion Display
+  delay(2000);
   nexInit();
   sprintf(str_rep,"baud=%d",NEXTION_BAUD_RATE);
-  sendCommand(str_rep);                 // Nextion reboots here at 230400
-  // Do NOT call recvRetCommandFinished() here — response comes at 230400,
-  // we are still at 9600 so we cannot read it. Discard silently.
-  while(Serial2.available()) Serial2.read();
+  sendCommand(str_rep);
+  recvRetCommandFinished();
   Serial2.begin(NEXTION_BAUD_RATE, SERIAL_8N1, PIN_HMI_RX, PIN_HMI_TX);
-  delay(6000);                          // Wait for Nextion reboot + 5-sec intro timer to expire (must be >5s)
-  while(Serial2.available()) Serial2.read();
   nexInit();
-  //Wire.begin();
   /******************* Intialize EEPROM ******************/
    //eeprom.begin();
 

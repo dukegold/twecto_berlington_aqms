@@ -178,31 +178,35 @@ void b_ctrl_save_release(void *ptr){
  *************** Password Page callbacks ***************
  *******************************************************/
 void b_pass_enter_release(void *ptr){
-  t_pass_pass.getText(strbuf,7);
+  char tmp[8];
+  for(int x=0;x<8;x++)
+    tmp[x] = '\0';
+  t_pass_pass.getText(tmp,7);
+  Serial.println(tmp);
   int len = 0;
-  while(strbuf[len] != '\0')
+  while(tmp[len] != '\0')
     len++;
   if(len != 4){
     current_page = WPASS_PAGE;
-    sprintf(strbuf,"page %d",WPASS_PAGE);
-    sendCommand(strbuf);
+    sprintf(tmp,"page %d",WPASS_PAGE);
+    sendCommand(tmp);
     recvRetCommandFinished();
   }
   else{
     bool wrong_pass = false;
     for(int k = 0;k<4;k++)
-      if(strbuf[k] != auth_pass[k])
+      if(tmp[k] != auth_pass[k])
         wrong_pass = true;
     if(wrong_pass){
       current_page = WPASS_PAGE;
-      sprintf(strbuf,"page %d",WPASS_PAGE);
-      sendCommand(strbuf);
+      sprintf(tmp,"page %d",WPASS_PAGE);
+      sendCommand(tmp);
       recvRetCommandFinished();
     }
     else{
       current_page = CONFIG_PAGE;
-      sprintf(strbuf,"page %d",CONFIG_PAGE);
-      sendCommand(strbuf);
+      sprintf(tmp,"page %d",CONFIG_PAGE);
+      sendCommand(tmp);
       recvRetCommandFinished();
       loadConfigPageFields();
     }
